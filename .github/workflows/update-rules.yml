@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -142,3 +144,25 @@ jobs:
           files: converted/cn-rules.txt
           overwrite_files: true
           make_latest: true
+      # ... (前面的代码保持不变) ...
+
+      - name: Publish latest release
+        if: steps.changes.outputs.changed == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: AdGuard-Home-CN-Rules
+          body_path: release-notes.md
+          files: converted/cn-rules.txt
+          overwrite_files: true
+          make_latest: true
+
+      - name: Keep repository active (only when no changes)
+        if: steps.changes.outputs.changed == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git commit --allow-empty -m "chore: auto keep-alive [skip ci]"
+          git push origin HEAD:${{ github.repository }}
