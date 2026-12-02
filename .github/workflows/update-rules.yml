@@ -21,7 +21,8 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.9'
+          # 修复1：Ubuntu 24.04+ 不再预编译 3.9，这里升级为 3.10
+          python-version: '3.10'
 
       - name: Download latest data
         shell: bash
@@ -47,6 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # 注意：确认你仓库里的 python 脚本叫 convert.py 还是 generate.py
           python convert.py | tee update-summary.txt
 
       - name: Add workflow summary
@@ -125,19 +127,19 @@ jobs:
           cat > release-notes.md <<EOF
           Auto-generated China DNS rules for AdGuard Home.
 
-          - File: `cn-rules.txt`
-          - Download: `https://github.com/keeejiii/AdGuard-Home-CN-Rules/releases/latest/download/cn-rules.txt`
-          - Use with: `upstream_dns_file: /path/to/cn-rules.txt`
+          - File: \`cn-rules.txt\`
+          - Download: \`https://github.com/${{ github.repository }}/releases/latest/download/cn-rules.txt\`
+          - Use with: \`upstream_dns_file: /path/to/cn-rules.txt\`
 
           Current upstreams:
 
-          ```text
+          \`\`\`text
           CN_DNS:
           $CN_DNS
 
           THE_DNS:
           $THE_DNS
-          ```
+          \`\`\`
           EOF
 
       - name: Publish latest release
