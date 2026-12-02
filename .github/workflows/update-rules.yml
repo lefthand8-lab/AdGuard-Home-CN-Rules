@@ -21,14 +21,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          # 修复1：Ubuntu 24.04+ 不再预编译 3.9，这里升级为 3.10
           python-version: '3.10'
 
       - name: Download latest data
         shell: bash
         run: |
           set -euo pipefail
-
           download() {
             local url="$1"
             local output="$2"
@@ -40,7 +38,6 @@ jobs:
               "$url" \
               --output "$output"
           }
-
           download "https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-ruleset/cn.list" "cn.list"
           download "https://static-file-global.353355.xyz/rules/cn-additional-list.txt" "cn-additional-list.txt"
 
@@ -48,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # 注意：确认你仓库里的 python 脚本叫 convert.py 还是 generate.py
+          # 注意：请确认这里的文件名是 convert.py 还是 generate.py，保持一致
           python convert.py | tee update-summary.txt
 
       - name: Add workflow summary
@@ -112,14 +109,7 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Update latest tag
-        if: steps.changes.outputs.changed == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          git tag -f latest
-          git push -f origin refs/tags/latest
-
+      # 移除了容易报错的 git push 步骤，交由最后的 action 自动处理 tag
       - name: Generate release notes
         if: steps.changes.outputs.changed == 'true'
         shell: bash
